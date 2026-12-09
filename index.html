@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seven — Software & Digital Studio</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cormorant Garamond (Editorial Serif) & Plus Jakarta Sans (Clean Modern Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Font Awesome para ícones elegantes -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bronze: {
+              100: '#F5E6D3',
+              200: '#E5C6A0',
+              300: '#D4A373',
+              400: '#B88352',
+              500: '#9A6638',
+              600: '#784B24',
+              700: '#523216',
+              800: '#331E0C',
+              900: '#1C1006',
+            },
+            carbon: {
+              950: '#0A0A0B',
+              900: '#121214',
+              850: '#18181B',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* ==========================================================================
+       1. TEXTURA GLOBAL DE FIBRA DE CARBONO / TRAMA METÁLICA DIAGONAL (WALLPAPER)
+       ========================================================================== */
+    :root {
+      --carbon-base: #111113;
+    }
+
+    body {
+      background-color: var(--carbon-base);
+      color: #F3EFEA;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Camada fixa de textura fibra de carbono em micro-trama diagonal */
+    .carbon-wallpaper {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background-color: #121214;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(255, 255, 255, 0.035) 0%, rgba(0, 0, 0, 0.72) 100%),
+        linear-gradient(45deg, #0b0b0c 25%, transparent 25%),
+        linear-gradient(-45deg, #0b0b0c 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1d1d21 75%),
+        linear-gradient(-45deg, transparent 75%, #19191d 75%);
+      background-size: 100% 100%, 6px 6px, 6px 6px, 6px 6px, 6px 6px;
+      background-position: 0 0, 0 0, 0 3px, 3px -3px, -3px 0;
+      pointer-events: none;
+    }
+
+    /* Micro-relevo especular sutil sobre a fibra de carbono */
+    .carbon-sheen {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: radial-gradient(ellipse at 75% 15%, rgba(212, 163, 115, 0.07) 0%, transparent 55%),
+                  radial-gradient(ellipse at 15% 80%, rgba(184, 131, 82, 0.05) 0%, transparent 50%);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       2. OPÇÃO 2 EXCLUSIVA: VIDRO BRONZE FUMÊ (SATINADO ESCURO)
+       Profundo, fosco e sóbrio, com baixa transparência e reflexo acetinado
+       em bronze envelhecido.
+       ========================================================================== */
+    .bronze-glass-header {
+      background: linear-gradient(
+        135deg,
+        rgba(28, 20, 14, 0.84) 0%,
+        rgba(18, 14, 11, 0.90) 50%,
+        rgba(38, 26, 17, 0.84) 100%
+      );
+      backdrop-filter: blur(22px) saturate(110%);
+      -webkit-backdrop-filter: blur(22px) saturate(110%);
+      border-bottom: 1px solid rgba(184, 131, 82, 0.24);
+      box-shadow:
+        0 12px 40px -5px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 0 rgba(212, 163, 115, 0.16);
+    }
+
+    .bronze-glass-surface {
+      background: linear-gradient(
+        145deg,
+        rgba(32, 23, 16, 0.78) 0%,
+        rgba(17, 14, 12, 0.86) 60%,
+        rgba(42, 29, 19, 0.76) 100%
+      );
+      backdrop-filter: blur(18px) saturate(110%);
+      -webkit-backdrop-filter: blur(18px) saturate(110%);
+      border: 1px solid rgba(184, 131, 82, 0.22);
+      box-shadow:
+        0 20px 45px -10px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(212, 163, 115, 0.14);
+    }
+
+    .bronze-glass-pill {
+      background: linear-gradient(
+        135deg,
+        rgba(46, 32, 21, 0.78) 0%,
+        rgba(22, 17, 13, 0.88) 100%
+      );
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(184, 131, 82, 0.25);
+      box-shadow: inset 0 1px 0 rgba(212, 163, 115, 0.15);
+    }
+
+    /* ==========================================================================
+       3. REFLEXO ACETINADO DIAGONAL AO PASSAR O MOUSE
+       ========================================================================== */
+    .reflecta-sheen {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .reflecta-sheen::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -130%;
+      width: 85%;
+      height: 100%;
+      background: linear-gradient(
+        115deg,
+        transparent 0%,
+        rgba(245, 230, 211, 0.03) 35%,
+        rgba(245, 230, 211, 0.14) 50%,
+        rgba(212, 163, 115, 0.04) 65%,
+        transparent 100%
+      );
+      transform: skewX(-22deg);
+      transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .reflecta-sheen:hover::before {
+      left: 145%;
+    }
+
+    /* Linha editorial fina estilo Boho Art Studio */
+    .editorial-divider {
+      height: 1px;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(212, 163, 115, 0.32) 20%,
+        rgba(229, 198, 160, 0.5) 50%,
+        rgba(212, 163, 115, 0.32) 80%,
+        transparent 100%
+      );
+    }
+
+    /* Sublinhado animado na navegação */
+    .nav-link-editorial {
+      position: relative;
+      letter-spacing: 0.14em;
+    }
+    .nav-link-editorial::after {
+      content: '';
+      position: absolute;
+      bottom: -4px;
+      left: 0;
+      width: 0%;
+      height: 1px;
+      background-color: #E5C6A0;
+      transition: width 0.35s ease;
+    }
+    .nav-link-editorial:hover::after,
+    .nav-link-editorial.active::after {
+      width: 100%;
+    }
+
+    /* Transições suaves nos elementos de vidro */
+    .bronze-glass-header,
+    .bronze-glass-surface,
+    .bronze-glass-pill {
+      transition: background 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease, transform 0.35s ease;
+    }
+
+    /* Scrollbar customizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0e0e10;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #523216;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #9A6638;
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-bronze-400 selection:text-carbon-950">
+
+  <!-- Wallpaper Global de Fibra de Carbono -->
+  <div class="carbon-wallpaper" aria-hidden="true"></div>
+  <div class="carbon-sheen" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       HEADER FIXO EM VIDRO BRONZE FUMÊ SATINADO
+       ======================================================================== -->
+  <header class="bronze-glass-header fixed top-0 inset-x-0 z-50">
+  <nav class="max-w-7xl mx-auto px-6 lg:px-10 h-20 flex items-center justify-between">
+    <!-- Assinatura / Monograma Editorial -->
+    <a href="#inicio" class="group flex items-center gap-3.5 focus:outline-none">
+      <div class="bronze-glass-pill reflecta-sheen w-14 h-14 rounded-full overflow-hidden flex items-center justify-center border border-bronze-200/35">
+        <img
+          src="./assets/img/seven.png"
+          alt="Logo Seven"
+          class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+        />
+      </div>
+      <div class="flex flex-col">
+        <span class="font-serif text-xl sm:text-2xl tracking-[0.18em] text-bronze-100 uppercase leading-none">
+          Seven
+        </span>
+        <span class="text-[10px] tracking-[0.28em] text-bronze-300/85 uppercase mt-1">
+          Software &amp; Digital Studio
+        </span>
+      </div>
+    </a>
+
+      <!-- Links Desktop -->
+      <div class="hidden md:flex items-center gap-9 text-xs uppercase text-bronze-100/85">
+        <a href="#perfil" class="nav-link-editorial hover:text-bronze-100 transition-colors">Perfil</a>
+        <a href="#projetos" class="nav-link-editorial hover:text-bronze-100 transition-colors">Projetos</a>
+        <a href="#formacao" class="nav-link-editorial hover:text-bronze-100 transition-colors">Formação</a>
+        <a href="#contato" class="nav-link-editorial hover:text-bronze-100 transition-colors">Contato</a>
+      </div>
+
+      <!-- Ações Rápidas & Menu Mobile -->
+      <div class="flex items-center gap-3">
+        <button
+          id="mobile-menu-btn"
+          onclick="toggleMobileMenu()"
+          aria-label="Abrir menu de navegação"
+          class="bronze-glass-pill md:hidden w-11 h-11 rounded-full flex items-center justify-center text-bronze-100 cursor-pointer">
+          <i class="fa-solid fa-bars text-base" id="mobile-menu-icon"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Gaveta Mobile em Vidro Bronze Fumê Satinado -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-bronze-200/15 px-6 py-6 space-y-4">
+      <a href="#perfil" onclick="toggleMobileMenu()" class="block text-xs uppercase tracking-[0.2em] text-bronze-100/90 py-2">01. Perfil Profissional</a>
+      <a href="#projetos" onclick="toggleMobileMenu()" class="block text-xs uppercase tracking-[0.2em] text-bronze-100/90 py-2">02. Projetos Selecionados</a>
+      <a href="#formacao" onclick="toggleMobileMenu()" class="block text-xs uppercase tracking-[0.2em] text-bronze-100/90 py-2">03. Formação &amp; Certificações</a>
+      <a href="#contato" onclick="toggleMobileMenu()" class="block text-xs uppercase tracking-[0.2em] text-bronze-100/90 py-2">04. Contato &amp; Redes</a>
+      <div class="pt-3 border-t border-bronze-200/15">
+      </div>
+    </div>
+  </header>
+
+  <!-- ========================================================================
+       HERO SECTION EDITORIAL
+       ======================================================================== -->
+  <main id="inicio" class="pt-32 sm:pt-40 pb-20 px-6 lg:px-10">
+    <section class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-10 items-center">
+
+        <!-- Coluna Editorial Esquerda (7 colunas) -->
+        <div class="lg:col-span-7 space-y-8">
+          <div class="inline-flex items-center gap-3 bronze-glass-pill reflecta-sheen px-4 py-1.5 rounded-full">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span class="text-[11px] uppercase tracking-[0.22em] text-bronze-100/90">
+              Disponível para Projetos &amp; Oportunidades Dev
+            </span>
+          </div>
+
+          <h1 class="font-serif text-4xl sm:text-6xl lg:text-[4.25rem] font-normal leading-[1.08] tracking-tight text-bronze-100">
+            Engenharia de Software <span class="italic text-bronze-300 font-normal">&amp;</span> Experiências Digitais sob Medida.
+          </h1>
+
+          <p class="text-base sm:text-lg text-stone-300/85 font-light leading-relaxed max-w-2xl">
+            A  <strong class="text-bronze-100 font-medium">Seven</strong> é um studio digital de software criada pelo desenvolvedor Robson Andrade e busca o atendimento de assessoria personalizada para soluções digitais.
+
+          <!-- Botões de Navegação em Vidro Bronze Fumê Satinado -->
+          <div class="flex flex-wrap items-center gap-4 pt-2">
+            <a
+              href="#projetos"
+              class="bronze-glass-surface reflecta-sheen px-8 py-4 rounded-full text-xs uppercase tracking-[0.2em] text-bronze-100 font-medium hover:border-bronze-200/60 transition-all inline-flex items-center gap-3">
+              <span>Explorar Portfólio</span>
+              <i class="fa-solid fa-arrow-right-long text-bronze-300"></i>
+            </a>
+          </div>
+
+          <!-- Faixa Horizontal de Métricas -->
+          <div class="pt-8 grid grid-cols-2 sm:grid-cols-4 gap-6 border-t border-bronze-200/15 max-w-2xl">
+            <div>
+              <p class="font-serif text-3xl sm:text-4xl text-bronze-200">20+</p>
+              <p class="text-[11px] uppercase tracking-[0.16em] text-stone-400 mt-1">Projetos Entregues</p>
+            </div>
+            <div>
+              <p class="font-serif text-3xl sm:text-4xl text-bronze-200">Full</p>
+              <p class="text-[11px] uppercase tracking-[0.16em] text-stone-400 mt-1">Frontend e Backend</p>
+            </div>
+            <div>
+              <p class="font-serif text-3xl sm:text-4xl text-bronze-200">IA</p>
+              <p class="text-[11px] uppercase tracking-[0.16em] text-stone-400 mt-1">Automações &amp; Bots</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Cartão Dossiê Técnico em Vidro Bronze Fumê Satinado (5 colunas) -->
+        <div class="lg:col-span-5">
+          <div class="bronze-glass-surface reflecta-sheen rounded-3xl p-7 sm:p-9 relative">
+            <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-bronze-300/80 pb-6 border-b border-bronze-200/15">
+              <span>São Paulo • BR</span>
+            </div>
+
+            <!-- Retrato / Monograma Artístico -->
+            <div class="my-7 flex items-center gap-5">
+              <div class="w-20 h-20 rounded-2xl bronze-glass-pill flex items-center justify-center shrink-0 border border-bronze-200/30">
+              <a href="https://www.instagram.com/studiodigitalseven/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
+                   class="bronze-glass-pill reflecta-sheen w-14 h-14 rounded-full flex items-center justify-center text-bronze-105 hover:scale-110 transition-transform">
+                  <i class="fa-brands fa-instagram text-2xl"></i>
+                </a>
+              </div>
+              <div>
+                <h2 class="font-serif text-2xl text-bronze-100">Seven</h2>
+                <p class="text-xs uppercase tracking-[0.16em] text-bronze-300 mt-1">Software & Digital Studio</p>
+              </div>
+            </div>
+
+            <!-- Stack Principal em Badges de Vidro Bronze -->
+            <div class="space-y-3">
+              <div class="flex flex-wrap gap-2">
+                <span class="bronze-glass-pill px-3.5 py-1.5 rounded-full text-xs text-bronze-100">Front-End</span>
+                <span class="bronze-glass-pill px-3.5 py-1.5 rounded-full text-xs text-bronze-100">Artificial intelligence</span>
+                <span class="bronze-glass-pill px-3.5 py-1.5 rounded-full text-xs text-bronze-100">Back-End</span>
+                <span class="bronze-glass-pill px-3.5 py-1.5 rounded-full text-xs text-bronze-100">Bot</span>
+                <span class="bronze-glass-pill px-3.5 py-1.5 rounded-full text-xs text-bronze-100">Dados</span>
+                <span class="bronze-glass-pill px-3.5 py-1.5 rounded-full text-xs text-bronze-100">Firebase</span>
+                <span class="bronze-glass-pill px-3.5 py-1.5 rounded-full text-xs text-bronze-100">Cybersecurity</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <div class="editorial-divider max-w-7xl mx-auto my-24"></div>
+
+    <!-- ========================================================================
+         SEÇÃO 01: PERFIL PROFISSIONAL
+         ======================================================================== -->
+    <section id="perfil" class="max-w-7xl mx-auto scroll-mt-32">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        <!-- Coluna Esquerda: Nome, Subtítulo, Texto e Stack -->
+        <div class="lg:col-span-7 space-y-6">
+          <div class="space-y-3">
+            <h2 class="font-serif text-3xl sm:text-5xl text-bronze-100 leading-tight">
+              Robson Andrade
+            </h2>
+            <span class="block text-xs uppercase tracking-[0.26em] text-bronze-300">
+              Full-Stack Developer Graduando em ADS • (UNESA) Estácio de Sá
+            </span>
+          </div>
+
+          <p class="text-stone-300/90 text-base sm:text-lg font-light leading-relaxed">
+            Olá, sou Robson Andrade. <span class="text-bronze-200 font-normal">Desenvolvedor Full-Stack</span> em formação em <span class="text-bronze-200 font-normal">Análise e Desenvolvimento de Sistemas</span>. Transformo ideias em aplicações web responsivas, integrações inteligentes com IA e interfaces de alto impacto visual. Acredito que um bom software não precisa ser apenas funcional por dentro — ele deve transmitir confiança, clareza e sofisticação em cada interação. Minha trajetória une uma base sólida em Desenvolvimento Frontend com a visão sistêmica do Backend e POO.
+          </p>
+
+          <div class="pt-2 space-y-2">
+            <span class="block text-bronze-200 font-normal">Stack &amp; Especialidades</span>
+            <p class="text-stone-400 text-sm sm:text-base font-light leading-relaxed">
+              Frontend: JavaScript, CSS3, Tailwind, React, criação de interfaces modernas e responsivas.<br>
+              Backend &amp; APIs: Node.js, Python, Java, arquitetura de APIs RESTful, integração de serviços e gateways de pagamento.<br>
+              Automação &amp; Ferramentas: Scripts de automação, manipulação de dados/documentos e integração de ferramentas.
+            </p>
+          </div>
+        </div>
+
+        <!-- Coluna Direita: Foto Pessoal -->
+        <div class="lg:col-span-5">
+          <div class="bronze-glass reflecta-sheen p-3 rounded-2xl border border-bronze-200/30">
+            <img
+              src="./assets/img/robson.jpg"
+              alt="Robson Andrade"
+              class="w-full aspect-[4/5] object-cover object-top rounded-xl"
+            />
+          </div>
+        </div>
+      </div>
+    </section>
+
+  <div class="editorial-divider max-w-7xl mx-auto my-24"></div>
+
+    <!-- ========================================================================
+         SEÇÃO 02: PORTFÓLIO SELECIONADO (6 PROJETOS INTERATIVOS + MODAL)
+         ======================================================================== -->
+    <section id="projetos" class="max-w-7xl mx-auto scroll-mt-32">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+        <div class="space-y-3">
+          <h2 class="font-serif text-3xl sm:text-5xl text-bronze-100">
+            Portfólio Selecionado
+          </h2>
+        </div>
+
+        <p class="text-xs uppercase tracking-[0.18em] text-stone-400">
+          Clique em qualquer projeto para obter detalhes
+        </p>
+      </div>
+
+      <!-- Grid 2x2 de Projetos -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-7">
+        <!-- Renderizado dinamicamente via JS -->
+      </div>
+    </section>
+
+    <div class="editorial-divider max-w-7xl mx-auto my-24"></div>
+
+    <!-- ========================================================================
+         SEÇÃO 03: FORMAÇÃO & CERTIFICAÇÕES
+         ======================================================================== -->
+    <section id="formacao" class="max-w-7xl mx-auto scroll-mt-32">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+        <div class="lg:col-span-4 space-y-3">
+          <h2 class="font-serif text-3xl sm:text-5xl text-bronze-100 leading-tight">
+            Formação &amp; Certificações
+          </h2>
+          <p class="text-sm text-stone-400 font-light leading-relaxed pt-2">
+            Evolução contínua combinando base acadêmica em engenharia de software, especialização intensiva em interfaces modernas e inteligência artificial aplicada.
+          </p>
+        </div>
+
+        <div class="lg:col-span-8 space-y-5">
+          <!-- Item 1 -->
+          <article class="bronze-glass-surface reflecta-sheen rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-3">
+                <span class="text-[11px] uppercase tracking-[0.2em] text-bronze-300">Graduação Superior</span>
+                <span class="bronze-glass-pill px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider text-emerald-300">Em andamento</span>
+              </div>
+              <h3 class="font-serif text-2xl text-bronze-100">Análise e Desenvolvimento de Sistemas</h3>
+              <p class="text-xs text-stone-300/80">Faculdade Estácio de Sá • Engenharia de Software, Banco de Dados, Arquitetura e Redes</p>
+            </div>
+            <div class="shrink-0">
+              <span class="bronze-glass-pill w-12 h-12 rounded-full flex items-center justify-center text-bronze-200">
+                <i class="fa-solid fa-graduation-cap"></i>
+              </span>
+            </div>
+          </article>
+
+          <!-- Item 2 -->
+          <article class="bronze-glass-surface reflecta-sheen rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-3">
+                <span class="text-[11px] uppercase tracking-[0.2em] text-bronze-300">Especialização Intensiva</span>
+                <span class="bronze-glass-pill px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider text-bronze-100">Concluído</span>
+              </div>
+              <h3 class="font-serif text-2xl text-bronze-100">Formação Frontend - Alura</h3>
+              <p class="text-xs text-stone-300/80">HTML5 Semântico, CSS3 Avançado, JavaScript Moderno, React, Responsividade e Consumo de APIs</p>
+            </div>
+            <div class="shrink-0">
+              <span class="bronze-glass-pill w-12 h-12 rounded-full flex items-center justify-center text-bronze-200">
+                <i class="fa-solid fa-code"></i>
+              </span>
+            </div>
+          </article>
+
+          <!-- Item 3 -->
+          <article class="bronze-glass-surface reflecta-sheen rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-3">
+                <span class="text-[11px] uppercase tracking-[0.2em] text-bronze-300">DIO / Santander</span>
+                <span class="bronze-glass-pill px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider text-bronze-100">Certificado</span>
+              </div>
+              <h3 class="font-serif text-2xl text-bronze-100">Bootcamp Santander Inteligência Artificial</h3>
+              <p class="text-xs text-stone-300/80">Engenharia de Prompts, Modelos Generativos, Integração de LLMs e Automação Inteligente</p>
+            </div>
+            <div class="shrink-0">
+              <span class="bronze-glass-pill w-12 h-12 rounded-full flex items-center justify-center text-bronze-200">
+                <i class="fa-solid fa-brain"></i>
+              </span>
+            </div>
+          </article>
+
+          <!-- Item 4 -->
+          <article class="bronze-glass-surface reflecta-sheen rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-3">
+                <span class="text-[11px] uppercase tracking-[0.2em] text-bronze-300">QA &amp; Testes de Software</span>
+                <span class="bronze-glass-pill px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider text-bronze-100">Certificado</span>
+              </div>
+              <h3 class="font-serif text-2xl text-bronze-100">uTest Academy</h3>
+              <p class="text-xs text-stone-300/80">Testes Funcionais, Relatórios de Bugs, Validação Cross-Browser e Garantia de Qualidade</p>
+            </div>
+            <div class="shrink-0">
+              <span class="bronze-glass-pill w-12 h-12 rounded-full flex items-center justify-center text-bronze-200">
+                <i class="fa-solid fa-shield-halved"></i>
+              </span>
+            </div>
+          </article>
+
+          <!-- Item 5 -->
+          <article class="bronze-glass-surface reflecta-sheen rounded-2xl p-6 sm:p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-3">
+                <span class="text-[11px] uppercase tracking-[0.2em] text-bronze-300">Freelancer Autônomo</span>
+                <span class="bronze-glass-pill px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-wider text-bronze-100">Certificado</span>
+              </div>
+              <h3 class="font-serif text-2xl text-bronze-100">Workana</h3>
+              <p class="text-xs text-stone-300/80">Treinamento e Trabalho de Forma Freelancer, Atendendo Diversas Demandas e Prazos</p>
+            </div>
+            <div class="shrink-0">
+              <span class="bronze-glass-pill w-12 h-12 rounded-full flex items-center justify-center text-bronze-200">
+                <i class="fa-solid fa-lightbulb"></i>
+              </span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <div class="editorial-divider max-w-7xl mx-auto my-24"></div>
+
+    <!-- ========================================================================
+         SEÇÃO 04: CONTATO & CANAIS DIRETOS
+         ======================================================================== -->
+    <section id="contato" class="max-w-7xl mx-auto scroll-mt-32">
+      <div class="bronze-glass-surface reflecta-sheen rounded-3xl p-8 sm:p-14 relative overflow-hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <h2 class="font-serif text-3xl sm:text-5xl lg:text-6xl text-bronze-100 leading-tight">
+              Vamos construir algo <span class="italic text-bronze-300">memorável</span> juntos.
+            </h2>
+            <p class="text-stone-300/85 text-sm sm:text-base font-light leading-relaxed max-w-xl">
+              Seja para um projeto freelancer, uma ferramenta sob medida ou uma automação inteligente para o seu negócio, escolha seu canal preferido abaixo.
+            </p>
+
+            <!-- Botão de Copiar E-mail com Feedback Visual -->
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <div class="relative inline-block">
+                <span id="copied-msg" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute -top-7 left-1/2 -translate-x-1/2 z-20 px-3.5 py-1 rounded-full bronze-glass border border-bronze-200/40 text-xs text-bronze-100 whitespace-nowrap shadow-lg">
+                  Copiado!
+                </span>
+                <button
+                    type="button"
+                    onclick="navigator.clipboard.writeText('andrade.rob1691@gmail.com'); const m = this.previousElementSibling; m.classList.remove('opacity-0'); setTimeout(() => m.classList.add('opacity-0'), 1800);"
+                    class="bronze-glass-pill reflecta-sheen px-6 py-3.5 rounded-full tracking-[0.18em] text-bronze-100 inline-flex items-center gap-3 cursor-pointer hover:border-bronze-200/60">
+                    <i class="fa-regular fa-envelope text-bronze-300"></i>
+                    <span>andrade.rob1691@gmail.com</span>
+                    <i class="fa-regular fa-copy text-bronze-300/80 text-[11px]"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Cartões de Canais Sociais em Vidro Bronze Fumê Satinado -->
+          <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <a href="https://wa.me/5511945680623" target="_blank" rel="noopener noreferrer"
+               class="bronze-glass-pill reflecta-sheen p-5 rounded-2xl flex flex-col justify-between h-32 group hover:border-bronze-200/55">
+              <div class="flex items-center justify-between">
+                <i class="fa-brands fa-whatsapp text-xl text-bronze-300"></i>
+                <i class="fa-solid fa-arrow-up-right text-xs text-bronze-200/50 group-hover:text-bronze-100 transition-colors"></i>
+              </div>
+              <div>
+                <p class="font-serif text-xl text-bronze-100">WhatsApp</p>
+                <p class="text-[11px] text-stone-400">Resposta rápida</p>
+              </div>
+            </a>
+
+            <a href="https://www.linkedin.com/in/robson-andrade-a40b79251/details/certifications/" target="_blank" rel="noopener noreferrer"
+               class="bronze-glass-pill reflecta-sheen p-5 rounded-2xl flex flex-col justify-between h-32 group hover:border-bronze-200/55">
+              <div class="flex items-center justify-between">
+                <i class="fa-brands fa-linkedin-in text-xl text-bronze-300"></i>
+                <i class="fa-solid fa-arrow-up-right text-xs text-bronze-200/50 group-hover:text-bronze-100 transition-colors"></i>
+              </div>
+              <div>
+                <p class="font-serif text-xl text-bronze-100">LinkedIn</p>
+                <p class="text-[11px] text-stone-400">Rede profissional</p>
+              </div>
+            </a>
+
+            <a href="https://github.com/RobsonAndrade1" target="_blank" rel="noopener noreferrer"
+               class="bronze-glass-pill reflecta-sheen p-5 rounded-2xl flex flex-col justify-between h-32 group hover:border-bronze-200/55">
+              <div class="flex items-center justify-between">
+                <i class="fa-brands fa-github text-xl text-bronze-300"></i>
+                <i class="fa-solid fa-arrow-up-right text-xs text-bronze-200/50 group-hover:text-bronze-100 transition-colors"></i>
+              </div>
+              <div>
+                <p class="font-serif text-xl text-bronze-100">GitHub</p>
+                <p class="text-[11px] text-stone-400">@RobsonAndrade1</p>
+              </div>
+            </a>
+
+            <a href="https://www.workana.com" target="_blank" rel="noopener noreferrer"
+               class="bronze-glass-pill reflecta-sheen p-5 rounded-2xl flex flex-col justify-between h-32 group hover:border-bronze-200/55">
+              <div class="flex items-center justify-between">
+                <i class="fa-solid fa-briefcase text-xl text-bronze-300"></i>
+                <i class="fa-solid fa-arrow-up-right text-xs text-bronze-200/50 group-hover:text-bronze-100 transition-colors"></i>
+              </div>
+              <div>
+                <p class="font-serif text-xl text-bronze-100">Workana</p>
+                <p class="text-[11px] text-stone-400">Projetos Freelancer</p>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       FOOTER EDITORIAL MINIMALISTA
+       ======================================================================== -->
+  <footer class="border-t border-bronze-200/15 py-10 px-6 lg:px-10 mt-10">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-stone-400">
+      <p class="font-serif text-base text-bronze-200 tracking-wider">
+        Robson Andrade &copy; <span id="year"></span>
+      </p>
+    </div>
+  </footer>
+
+  <a
+  href="https://wa.me/5511945680623?text=Ol%C3%A1%20Robson%2C%20vim%20pelo%20site%20da%20SEVEN%20e%20gostaria%20de%20falar%20sobre%20um%20projeto."
+  target="_blank"
+  rel="noopener noreferrer"
+  aria-label="Falar no WhatsApp"
+  class="fixed bottom-6 right-3 z-50 w-14 h-14 rounded-full bronze-glass reflecta-sheen border border-bronze-200/40 flex items-center justify-center text-bronze-100 hover:scale-110 transition-transform duration-300 shadow-2xl"
+>
+  <i class="fa-brands fa-whatsapp text-2xl"></i>
+  </a>
+
+  <!-- ========================================================================
+       MODAL INTERATIVO DE DETALHES DO PROJETO (VIDRO BRONZE FUMÊ SATINADO)
+       ======================================================================== -->
+  <div id="project-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-sm" onclick="closeModalOnBackdrop(event)">
+    <div class="bronze-glass-surface w-full max-w-2xl rounded-3xl p-6 sm:p-9 relative border border-bronze-200/35 shadow-2xl transform transition-all">
+      <button
+        onclick="closeProjectModal()"
+        aria-label="Fechar detalhes do projeto"
+        class="bronze-glass-pill w-10 h-10 rounded-full flex items-center justify-center text-bronze-100 absolute top-6 right-6 cursor-pointer hover:border-bronze-200/60">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+      <div id="modal-content" class="space-y-6">
+        <!-- Preenchido dinamicamente ao clicar em um projeto -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       TOAST / NOTIFICAÇÃO FLUTUANTE ELEGANTE
+       ======================================================================== -->
+  <div id="toast-notification" class="fixed bottom-6 right-6 z-50 pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+    <div class="bronze-glass-surface px-5 py-3.5 rounded-full flex items-center gap-3 border border-bronze-200/40 shadow-xl">
+      <i class="fa-solid fa-circle-check text-bronze-300"></i>
+      <span id="toast-message" class="text-xs tracking-wider text-bronze-100">Ação concluída!</span>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       JAVASCRIPT: DADOS DOS PROJETOS E INTERATIVIDADE
+       ======================================================================== --> 
+  <script>
+    const projectsData = [
+      {
+        id: 'agendador-pro',
+        number: '01',
+        title: 'Agendador Pro',
+        categoryLabel: 'Sistema Full-Stack',
+        cardImage: './assets/img/agendador1.png',
+        modalImage: './assets/img/agendador3.png',
+        summary: 'Plataforma completa de agendamento multi-perfil para barbearias, clínicas e prestadores de serviço com painel administrativo em tempo real.',
+        challenge: 'Eliminar conflitos de horários e automatizar a gestão de clientes com sincronização instantânea em nuvem e interface intuitiva para mobile.',
+        tech: ['React', 'Vite', 'Tailwind', 'Firebase'],
+        repoUrl: 'https://github.com/RobsonAndrade1',
+        liveUrl: '#'
+      },
+      {
+        id: 'controle-lg-webos',
+        number: '02',
+        title: 'Controle Remoto LG webOS',
+        categoryLabel: 'App PWA & Android',
+        cardImage: './assets/img/controle1.png',
+        modalImage: './assets/img/controle3.jpg',
+        summary: 'Aplicativo web e mobile que transforma o smartphone em um controle remoto completo via rede local para Smart TVs LG webOS.',
+        challenge: 'Implementar comunicação via WebSockets com a TV na rede Wi-Fi, touchpad gestual responsivo e empacotamento híbrido para Android.',
+        tech: ['TypeScript', 'React', 'PWA', 'Android'],
+        repoUrl: 'https://github.com/RobsonAndrade1',
+        liveUrl: '#'
+      },
+      {
+        id: 'osborn-sa',
+        number: '03',
+        title: 'Osborn S.A.',
+        categoryLabel: 'Fintech & UI Interativa',
+        cardImage: './assets/img/page1.jpg',
+        modalImage: './assets/img/page2.png',
+        summary: 'Landing Page institucional para fintech com estética futurista, elementos visuais 3D em vidro e assistente interativo integrado.',
+        challenge: 'Equilibrar alto impacto visual e animações fluidas mantendo carregamento rápido e total responsividade em dispositivos móveis.',
+        tech: ['React', 'TypeScript', 'UI/UX'],
+        repoUrl: 'https://github.com/RobsonAndrade1',
+        liveUrl: '#'
+      },
+      {
+        id: 'conversor-pdf',
+        number: '04',
+        title: 'Conversor de Imagens para PDF',
+        categoryLabel: 'Utilitário Web Client-Side',
+        cardImage: './assets/img/editor-pdf1.png',
+        modalImage: './assets/img/editor-pdf2.png',
+        summary: 'Aplicação web que converte, reordena por arrastar-e-soltar e compacta múltiplas imagens diretamente no navegador em documentos PDF.',
+        challenge: 'Garantir manipulação fluida de listas, rotação de páginas e geração de PDFs A4 no lado do cliente sem sobrecarregar a memória.',
+        tech: ['JavaScript', 'SortableJS', 'jsPDF'],
+        repoUrl: 'https://github.com/RobsonAndrade1',
+        liveUrl: '#'
+      },
+      {
+        id: 'jogos',
+        number: '05',
+        title: 'Jogos',
+        categoryLabel: 'Slot Machine, Android & Web',
+        cardImage: './assets/img/vaquejada.png',
+        modalImage: './assets/img/mario.webp',
+        summary: 'Nível de complexidade variada, jogos para diversos tipos de dispositivos em ambiente Web, Slots e Android.',
+        challenge: 'Por trás de uma interface visualmente simples, existe uma engenharia rigorosa que une matemática e alta precisão.',
+        tech: ['API', 'TypeScript', 'WebGL'],
+        repoUrl: 'https://github.com/RobsonAndrade1',
+        liveUrl: '#'
+      },
+      {
+        id: 'bot',
+        number: '06',
+        title: 'Automação',
+        categoryLabel: 'Bot de software',
+        cardImage: './assets/img/bot2.png',
+        modalImage: './assets/img/bot1.png',
+        summary: 'Segue fluxos programados, árvores de decisão e modelos de inteligência artificial para entender comandos e responder.',
+        challenge: 'Eliminar custos de plataforma mantendo uma inteligência artificial rápida e funcional 24/7. E Correção do roteamento de webhooks.',
+        tech: ['Groq Cloud API', 'Meta Llama', 'Make.com'],
+        repoUrl: 'https://github.com/RobsonAndrade1',
+        liveUrl: '#'
+      },
+      {
+        id: 'Cálculos',
+        number: '07',
+        title: 'Planilhas/Tabelas',
+        categoryLabel: 'Controle de Dados',
+        cardImage: './assets/img/tabela1.jpeg',
+        modalImage: './assets/img/tabela2.jpeg',
+        summary: 'Armazena e caucula dados de todos os tipos para diversas finalidades.',
+        challenge: 'Ajuda a saber média de valores seja preço, notas, IMC e etc. Cria um Banco de Dados para cada serviço específico.',
+        tech: ['JavaScript', 'HTML', 'CSS'],
+        repoUrl: 'https://github.com/RobsonAndrade1',
+        liveUrl: '#'
+      },
+      {
+        id: 'Robô',
+        number: '08',
+        title: 'Robô Trader',
+        categoryLabel: 'Robô De Sinais',
+        cardImage: './assets/img/robo1.png',
+        modalImage: './assets/img/robo2.png',
+        summary: 'Coleta dados diretamente da conta do usuário e envia alertas de entrada/saída de ativos.',
+        challenge: 'Busca sinais claros de mercado como, Bandeira, Martelo, Engolfos, Reversão e Tendência. A cada leitura mostra um status de Compra, Venda ou Neutro.',
+        tech: ['Python', 'API'],
+        repoUrl: 'https://github.com/RobsonAndrade1',
+        liveUrl: '#'
+      }
+    ];
+
+    const projectsGrid = document.getElementById('projects-grid');
+
+  function renderProjectsGrid() {
+    if (!projectsGrid) return;
+
+    projectsGrid.innerHTML = projectsData.map((project) => `
+      <article
+        data-project-id="${project.id}"
+        class="group cursor-pointer bronze-glass reflecta-sheen rounded-2xl p-6 sm:p-7 border border-bronze-200/25 hover:border-bronze-200/50 transition-all duration-300 flex flex-col justify-between gap-6"
+      >
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-4">
+            <span class="font-serif text-lg text-bronze-300/90">${project.number}.</span>
+            <span class="text-[10px] uppercase tracking-[0.22em] px-3 py-1 rounded-full border border-bronze-200/25 text-bronze-200/90 bg-black/25">
+              ${project.categoryLabel}
+            </span>
+          </div>
+
+          <!-- Imagem do Card (Estado Parado) -->
+          <div class="w-full h-[416px] rounded-xl overflow-hidden border border-bronze-200/20 bg-black/30">
+            <img
+              src="${project.cardImage}"
+              alt="Preview do card: ${project.title}"
+              class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+            />
+          </div>
+
+          <div class="space-y-2">
+            <h3 class="font-serif text-2xl sm:text-3xl text-bronze-100 group-hover:text-bronze-200 transition-colors">
+              ${project.title}
+            </h3>
+            <p class="text-sm text-stone-300/85 font-light leading-relaxed">
+              ${project.summary}
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-4 pt-2">
+          <div class="flex flex-wrap gap-2">
+            ${project.tech.map((item) => `
+              <span class="text-xs px-3 py-1 rounded-md bg-black/30 border border-bronze-200/20 text-stone-300">
+                ${item}
+              </span>
+            `).join('')}
+          </div>
+
+          <div class="pt-4 border-t border-bronze-200/15 flex items-center justify-between text-xs uppercase tracking-[0.2em] text-bronze-200">
+            <span>Ver detalhes técnicos</span>
+            <span class="transition-transform duration-300 group-hover:translate-x-1.5">→</span>
+          </div>
+        </div>
+      </article>
+    `).join('');
+  }
+
+  function ensureProjectModal() {
+    let modal = document.getElementById('project-detail-modal');
+    if (modal) return modal;
+
+    modal = document.createElement('div');
+    modal.id = 'project-detail-modal';
+    modal.className = 'fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-black/80 backdrop-blur-md';
+    modal.innerHTML = `
+      <div class="relative w-full max-w-2xl bronze-glass reflecta-sheen rounded-2xl p-6 sm:p-8 border border-bronze-200/35 max-h-[90vh] overflow-y-auto space-y-6">
+        <div class="flex items-start justify-between gap-4">
+          <div>
+            <span id="modal-category" class="block text-[10px] uppercase tracking-[0.24em] text-bronze-300 mb-1"></span>
+            <h3 id="modal-title" class="font-serif text-3xl text-bronze-100"></h3>
+          </div>
+          <button
+            id="modal-close-btn"
+            type="button"
+            aria-label="Fechar modal"
+            class="w-10 h-10 rounded-full border border-bronze-200/30 bg-black/35 text-bronze-100 hover:border-bronze-200/60 flex items-center justify-center transition-colors"
+          >
+            ✕
+          </button>
+        </div>
+
+        <!-- Imagem do Modal (Após o Clique) -->
+        <div class="w-full h-[512px] sm:h-[576px] rounded-xl overflow-hidden border border-bronze-200/25 bg-black/35">
+          <img
+            id="modal-image"
+            src=""
+            alt=""
+            class="w-full h-full object-cover"
+          />
+        </div>
+
+        <p id="modal-summary" class="text-sm sm:text-base text-stone-300 font-light leading-relaxed"></p>
+
+        <div class="p-4 rounded-xl bg-black/25 border border-bronze-200/20 space-y-1.5">
+          <span class="block text-[10px] uppercase tracking-[0.22em] text-bronze-300">
+            Desafio &amp; Arquitetura
+          </span>
+          <p id="modal-challenge" class="text-sm text-stone-300/90 font-light leading-relaxed"></p>
+        </div>
+
+        <div class="space-y-2">
+          <span class="block text-[10px] uppercase tracking-[0.22em] text-stone-400">
+            Tecnologias Utilizadas
+          </span>
+          <div id="modal-tech" class="flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a
+            id="modal-repo-link"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="px-5 py-2.5 rounded-xl border border-bronze-200/35 bg-black/35 text-xs uppercase tracking-[0.18em] text-bronze-100 hover:border-bronze-200/60 transition-colors"
+          >
+            Repositório GitHub
+          </a>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(modal);
+
+    const closeBtn = modal.querySelector('#modal-close-btn');
+    closeBtn.addEventListener('click', () => {
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+
+    modal.addEventListener('click', (event) => {
+      if (event.target === modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+
+    return modal;
+  }
+
+  function openProjectModal(projectId) {
+    const project = projectsData.find((item) => item.id === projectId);
+    if (!project) return;
+
+    const modal = ensureProjectModal();
+    modal.querySelector('#modal-category').textContent = project.categoryLabel;
+    modal.querySelector('#modal-title').textContent = project.title;
+
+    const modalImg = modal.querySelector('#modal-image');
+    modalImg.src = project.modalImage;
+    modalImg.alt = `Imagem detalhada do modal: ${project.title}`;
+
+    modal.querySelector('#modal-summary').textContent = project.summary;
+    modal.querySelector('#modal-challenge').textContent = project.challenge;
+    modal.querySelector('#modal-repo-link').href = project.repoUrl;
+
+    modal.querySelector('#modal-tech').innerHTML = project.tech.map((item) => `
+      <span class="text-xs px-3 py-1 rounded-md bg-black/35 border border-bronze-200/20 text-bronze-200">
+        ${item}
+      </span>
+    `).join('');
+
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  renderProjectsGrid();
+
+  projectsGrid?.addEventListener('click', (event) => {
+    const card = event.target.closest('[data-project-id]');
+    if (!card) return;
+    openProjectModal(card.dataset.projectId);
+  });
+  </script>
+</body>
+</html>
